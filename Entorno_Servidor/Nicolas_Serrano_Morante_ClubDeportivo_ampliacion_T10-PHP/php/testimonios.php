@@ -6,8 +6,8 @@ $conexion = conectarBD();
 $mensaje = "";
 $tipoMensaje = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
-    $autor = (int) $_POST["autor"];
+if (esSocio() && $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
+    $autor = (int) $_SESSION["id"];
     $contenido = trim($_POST["contenido"]);
     $fecha = $_POST["fecha"];
 
@@ -32,19 +32,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["
     }
 }
 
-$socios = [];
 $testimonios = [];
 
 try {
-    $stmtSocios = $conexion->prepare("SELECT Id, Nombre FROM socio ORDER BY Nombre ASC");
-    $stmtSocios->execute();
-    $resultadoSocios = $stmtSocios->get_result();
-    while ($fila = $resultadoSocios->fetch_assoc()) {
-        $socios[] = $fila;
-    }
-    $resultadoSocios->free();
-    $stmtSocios->close();
-
     $sqlTestimonios = "SELECT t.Id, t.Autor, s.Nombre AS NombreSocio, t.Contenido, t.fecha 
                        FROM testimonio t 
                        INNER JOIN socio s ON t.Autor = s.Id 
@@ -72,35 +62,24 @@ imprimirCabecera("../", "Testimonios - Club Deportivo");
     </div>
 <?php endif; ?>
 
-<section class="bloque-inicio">
-    <h2>Añadir Nuevo Testimonio</h2>
+<?php if (esSocio()): ?>
+    <section class="bloque-inicio">
+        <h2>Añadir Nuevo Testimonio</h2>
+        <p style="margin-bottom: 1rem;">Publicando como: <strong><?php echo htmlspecialchars($_SESSION["nombre"], ENT_QUOTES, 'UTF-8'); ?></strong></p>
 
-    <?php if (count($socios) > 0): ?>
         <form action="testimonios.php" method="post">
             <input type="hidden" name="accion" value="insertar">
-
-            <label for="autor">Socio autor del testimonio:</label>
-            <select id="autor" name="autor" required>
-                <option value="">-- Selecciona un socio --</option>
-                <?php foreach ($socios as $socio): ?>
-                    <option value="<?php echo (int)$socio['Id']; ?>">
-                        <?php echo htmlspecialchars($socio['Nombre'], ENT_QUOTES, 'UTF-8') . " (ID: " . (int)$socio['Id'] . ")"; ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
 
             <label for="fecha">Fecha del testimonio:</label>
             <input type="date" id="fecha" name="fecha" required value="<?php echo date('Y-m-d'); ?>">
 
             <label for="contenido">Contenido del testimonio:</label>
-            <textarea id="contenido" name="contenido" rows="4" required placeholder="Escribe aquí la opinión o experiencia del socio..."></textarea>
+            <textarea id="contenido" name="contenido" rows="4" required placeholder="Escribe aquí tu opinión o experiencia en el club..."></textarea>
 
             <button type="submit">Publicar Testimonio</button>
         </form>
-    <?php else: ?>
-        <p>Debes registrar al menos un socio antes de poder añadir testimonios.</p>
-    <?php endif; ?>
-</section>
+    </section>
+<?php endif; ?>
 
 <section class="bloque-inicio">
     <h2>Listado de Testimonios (<?php echo count($testimonios); ?>)</h2>
@@ -119,7 +98,7 @@ imprimirCabecera("../", "Testimonios - Club Deportivo");
                 <?php foreach ($testimonios as $testimonio): ?>
                     <tr>
                         <td><?php echo (int)$testimonio['Id']; ?></td>
-                        <td><?php echo htmlspecialchars($testimonio['NombreSocio'], ENT_QUOTES, 'UTF-8') . " (ID: " . (int)$testimonio['Autor'] . ")"; ?></td>
+                        <td><?php echo htmlspecialchars($testimonio['NombreSocio'], ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo date("d/m/Y", strtotime($testimonio['fecha'])); ?></td>
                         <td><?php echo nl2br(htmlspecialchars($testimonio['Contenido'], ENT_QUOTES, 'UTF-8')); ?></td>
                     </tr>

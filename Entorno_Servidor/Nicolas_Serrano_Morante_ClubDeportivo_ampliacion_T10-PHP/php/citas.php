@@ -2,6 +2,8 @@
 require_once "./conexion.php";
 require_once "./funciones.php";
 
+exigirAdministrador("../");
+
 $conexion = conectarBD();
 $mensaje = "";
 $tipoMensaje = "";
@@ -196,7 +198,7 @@ if ($valorBusqueda !== "") {
     $stmtBuscar->close();
 }
 
-$stmtSocios = $conexion->prepare("SELECT Id, Nombre, `Teléfono` FROM socio ORDER BY Nombre ASC");
+$stmtSocios = $conexion->prepare("SELECT Id, Nombre, `Teléfono` FROM socio WHERE Id > 0 ORDER BY Nombre ASC");
 $stmtSocios->execute();
 $resultadoSocios = $stmtSocios->get_result();
 
@@ -381,7 +383,7 @@ imprimirCabecera("../", "Agenda y Citas - Club Deportivo");
         </select>
 
         <label for="valor_busqueda">Término o fecha a buscar:</label>
-        <input type="text" id="valor_busqueda" name="valor_busqueda" placeholder="Ej: Ana, Pádel o 2026-12-05" value="<?php echo htmlspecialchars($valorBusqueda, ENT_QUOTES, 'UTF-8'); ?>">
+        <input type="text" id="valor_busqueda" name="valor_busqueda" placeholder="Ej: Laura, Pádel o 2026-12-10" value="<?php echo htmlspecialchars($valorBusqueda, ENT_QUOTES, 'UTF-8'); ?>">
 
         <button type="submit">Buscar Cita</button>
         <?php if ($valorBusqueda !== ""): ?>

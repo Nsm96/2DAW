@@ -9,40 +9,71 @@ body {
     background-color: #f4f6f9;
     color: #333;
     line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.contenedor {
+header {
+    background-color: #1e3a5f;
+    color: #ffffff;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.contenedor-header {
     width: 90%;
     max-width: 1100px;
     margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
-.cabecera-principal {
-    background-color: #1e3a5f;
-    color: #fff;
-    padding: 1rem 0;
-    margin-bottom: 2rem;
+.contenedor-header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: #ffffff;
 }
 
-.cabecera-principal h1 {
-    margin-bottom: 0.5rem;
-}
-
-.menu-principal ul {
+nav ul {
     list-style: none;
     display: flex;
-    gap: 1.5rem;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
 }
 
-.menu-principal a {
-    color: #fff;
+nav ul li a {
+    display: inline-block;
+    color: #ffffff;
     text-decoration: none;
+    padding: 0.5rem 0.85rem;
+    border-radius: 4px;
     font-weight: bold;
+    transition: background-color 0.2s ease;
 }
 
-.menu-principal a:hover {
-    text-decoration: underline;
+nav ul li a:hover {
+    background-color: #2c5282;
+}
+
+nav ul li a.btn-salir {
+    background-color: #c62828;
+}
+
+nav ul li a.btn-salir:hover {
+    background-color: #9b1c1c;
+}
+
+main.contenedor-principal {
+    flex: 1;
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto;
 }
 
 .bloque-inicio {
@@ -144,10 +175,10 @@ th {
     border-radius: 50%;
 }
 
-.pie-principal {
+body > footer {
     background-color: #1e3a5f;
     color: #fff;
     text-align: center;
-    padding: 1rem 0;
+    padding: 1.2rem 0;
     margin-top: 3rem;
 }

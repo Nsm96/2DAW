@@ -41,7 +41,9 @@ imprimirCabecera("../", $noticia ? $noticia['Titulo'] : "Noticia no encontrada")
     <?php endif; ?>
 
     <div style="margin-top: 2rem;">
-        <a href="noticias.php" class="btn">Volver a Noticias</a>
+        <?php if (estaAutenticado()): ?>
+            <a href="noticias.php" class="btn">Volver a Noticias</a>
+        <?php endif; ?>
         <a href="../index.php" class="btn" style="background-color: #6c757d;">Ir al Inicio</a>
     </div>
 </section>

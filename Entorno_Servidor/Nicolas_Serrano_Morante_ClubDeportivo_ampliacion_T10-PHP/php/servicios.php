@@ -6,7 +6,7 @@ $conexion = conectarBD();
 $mensaje = "";
 $tipoMensaje = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
+if (esAdministrador() && $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
     $descripcion = trim($_POST["descripcion"]);
     $duracion = (int) $_POST["duracion"];
     $precio = (float) $_POST["precio"];
@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["
     }
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "modificar") {
+if (esAdministrador() && $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "modificar") {
     $id = (int) $_POST["id"];
     $descripcion = trim($_POST["descripcion"]);
     $duracion = (int) $_POST["duracion"];
@@ -50,7 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["
 }
 
 $servicioEditar = null;
-if (isset($_GET["editar"])) {
+if (esAdministrador() && isset($_GET["editar"])) {
     try {
         $idEditar = (int) $_GET["editar"];
         $stmtEditar = $conexion->prepare("SELECT Id, `Descripción`, `Duración`, Precio FROM servicio WHERE Id = ?");
@@ -97,7 +97,7 @@ try {
     $tipoMensaje = "error";
 }
 
-imprimirCabecera("../", "Gestión de Servicios - Club Deportivo");
+imprimirCabecera("../", "Servicios - Club Deportivo");
 ?>
 
 <?php if ($mensaje !== ""): ?>
@@ -106,30 +106,32 @@ imprimirCabecera("../", "Gestión de Servicios - Club Deportivo");
     </div>
 <?php endif; ?>
 
-<section class="bloque-inicio">
-    <h2><?php echo $servicioEditar ? "Modificar Servicio (ID: " . (int)$servicioEditar['Id'] . ")" : "Registrar Nuevo Servicio"; ?></h2>
+<?php if (esAdministrador()): ?>
+    <section class="bloque-inicio">
+        <h2><?php echo $servicioEditar ? "Modificar Servicio (ID: " . (int)$servicioEditar['Id'] . ")" : "Registrar Nuevo Servicio"; ?></h2>
 
-    <form action="servicios.php" method="post">
-        <input type="hidden" name="accion" value="<?php echo $servicioEditar ? 'modificar' : 'insertar'; ?>">
-        <?php if ($servicioEditar): ?>
-            <input type="hidden" name="id" value="<?php echo (int)$servicioEditar['Id']; ?>">
-        <?php endif; ?>
+        <form action="servicios.php" method="post">
+            <input type="hidden" name="accion" value="<?php echo $servicioEditar ? 'modificar' : 'insertar'; ?>">
+            <?php if ($servicioEditar): ?>
+                <input type="hidden" name="id" value="<?php echo (int)$servicioEditar['Id']; ?>">
+            <?php endif; ?>
 
-        <label for="descripcion">Nombre / Descripción del servicio:</label>
-        <input type="text" id="descripcion" name="descripcion" required value="<?php echo $servicioEditar ? htmlspecialchars($servicioEditar['Descripción'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+            <label for="descripcion">Nombre / Descripción del servicio:</label>
+            <input type="text" id="descripcion" name="descripcion" required value="<?php echo $servicioEditar ? htmlspecialchars($servicioEditar['Descripción'], ENT_QUOTES, 'UTF-8') : ''; ?>">
 
-        <label for="duracion">Duración (en minutos):</label>
-        <input type="number" id="duracion" name="duracion" min="1" required value="<?php echo $servicioEditar ? (int)$servicioEditar['Duración'] : ''; ?>">
+            <label for="duracion">Duración (en minutos):</label>
+            <input type="number" id="duracion" name="duracion" min="1" required value="<?php echo $servicioEditar ? (int)$servicioEditar['Duración'] : ''; ?>">
 
-        <label for="precio">Precio (€):</label>
-        <input type="number" id="precio" name="precio" step="0.01" min="0" required value="<?php echo $servicioEditar ? htmlspecialchars($servicioEditar['Precio'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+            <label for="precio">Precio (€):</label>
+            <input type="number" id="precio" name="precio" step="0.01" min="0" required value="<?php echo $servicioEditar ? htmlspecialchars($servicioEditar['Precio'], ENT_QUOTES, 'UTF-8') : ''; ?>">
 
-        <button type="submit"><?php echo $servicioEditar ? "Guardar Cambios" : "Añadir Servicio"; ?></button>
-        <?php if ($servicioEditar): ?>
-            <a href="servicios.php" class="btn" style="background-color: #6c757d;">Cancelar edición</a>
-        <?php endif; ?>
-    </form>
-</section>
+            <button type="submit"><?php echo $servicioEditar ? "Guardar Cambios" : "Añadir Servicio"; ?></button>
+            <?php if ($servicioEditar): ?>
+                <a href="servicios.php" class="btn" style="background-color: #6c757d;">Cancelar edición</a>
+            <?php endif; ?>
+        </form>
+    </section>
+<?php endif; ?>
 
 <section class="bloque-inicio">
     <h2>Buscar Servicio</h2>
@@ -154,7 +156,9 @@ imprimirCabecera("../", "Gestión de Servicios - Club Deportivo");
                     <th>Descripción</th>
                     <th>Duración</th>
                     <th>Precio</th>
-                    <th>Acciones</th>
+                    <?php if (esAdministrador()): ?>
+                        <th>Acciones</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -164,9 +168,11 @@ imprimirCabecera("../", "Gestión de Servicios - Club Deportivo");
                         <td><?php echo htmlspecialchars($servicio['Descripción'], ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?php echo (int)$servicio['Duración']; ?> min</td>
                         <td><?php echo number_format((float)$servicio['Precio'], 2, ',', '.'); ?> €</td>
-                        <td>
-                            <a href="servicios.php?editar=<?php echo (int)$servicio['Id']; ?>" class="btn">Modificar</a>
-                        </td>
+                        <?php if (esAdministrador()): ?>
+                            <td>
+                                <a href="servicios.php?editar=<?php echo (int)$servicio['Id']; ?>" class="btn">Modificar</a>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

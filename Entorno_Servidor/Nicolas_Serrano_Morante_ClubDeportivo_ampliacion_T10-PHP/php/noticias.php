@@ -2,11 +2,16 @@
 require_once "./conexion.php";
 require_once "./funciones.php";
 
+if (!estaAutenticado()) {
+    header("Location: acceder.php");
+    exit;
+}
+
 $conexion = conectarBD();
 $mensaje = "";
 $tipoMensaje = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
+if (esAdministrador() && $_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["accion"]) && $_POST["accion"] === "insertar") {
     $titulo = trim($_POST["titulo"]);
     $contenido = trim($_POST["contenido"]);
     $fechaPublicacion = $_POST["fecha_publicacion"];
@@ -87,7 +92,7 @@ try {
     $tipoMensaje = "error";
 }
 
-imprimirCabecera("../", "Gestión de Noticias - Club Deportivo");
+imprimirCabecera("../", "Noticias - Club Deportivo");
 ?>
 
 <?php if ($mensaje !== ""): ?>
@@ -96,27 +101,29 @@ imprimirCabecera("../", "Gestión de Noticias - Club Deportivo");
     </div>
 <?php endif; ?>
 
-<section class="bloque-inicio">
-    <h2>Publicar Nueva Noticia</h2>
+<?php if (esAdministrador()): ?>
+    <section class="bloque-inicio">
+        <h2>Publicar Nueva Noticia</h2>
 
-    <form action="noticias.php" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="accion" value="insertar">
+        <form action="noticias.php" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="insertar">
 
-        <label for="titulo">Título de la noticia:</label>
-        <input type="text" id="titulo" name="titulo" required>
+            <label for="titulo">Título de la noticia:</label>
+            <input type="text" id="titulo" name="titulo" required>
 
-        <label for="fecha_publicacion">Fecha de publicación:</label>
-        <input type="date" id="fecha_publicacion" name="fecha_publicacion" required value="<?php echo date('Y-m-d'); ?>">
+            <label for="fecha_publicacion">Fecha de publicación:</label>
+            <input type="date" id="fecha_publicacion" name="fecha_publicacion" required value="<?php echo date('Y-m-d'); ?>">
 
-        <label for="imagen">Imagen asociada:</label>
-        <input type="file" id="imagen" name="imagen" accept="image/*" required>
+            <label for="imagen">Imagen asociada:</label>
+            <input type="file" id="imagen" name="imagen" accept="image/*" required>
 
-        <label for="contenido">Contenido de la noticia:</label>
-        <textarea id="contenido" name="contenido" rows="5" required></textarea>
+            <label for="contenido">Contenido de la noticia:</label>
+            <textarea id="contenido" name="contenido" rows="5" required></textarea>
 
-        <button type="submit">Guardar Noticia</button>
-    </form>
-</section>
+            <button type="submit">Guardar Noticia</button>
+        </form>
+    </section>
+<?php endif; ?>
 
 <section class="bloque-inicio">
     <h2>Listado de Noticias (Total: <?php echo $totalNoticias; ?>)</h2>

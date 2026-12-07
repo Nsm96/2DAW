@@ -5,7 +5,7 @@ function conectarBD() {
     $host = "localhost";
     $usuario = "root";
     $password = "Admin2025";
-    $baseDatos = "club_deportivo";
+    $baseDatos = "club_deportivo_t10";
 
     try {
         $conexion = new mysqli($host, $usuario, $password, $baseDatos);
