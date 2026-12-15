@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Muebles - API REST</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <h1>Catálogo de Muebles</h1>
+
+    <form id="form-filtros">
+        <input type="text" id="filtro-title" placeholder="Buscar por nombre...">
+
+        <select id="filtro-company">
+            <option value="">Todas las empresas</option>
+            <option value="ikea">Ikea</option>
+            <option value="caressa">Caressa</option>
+            <option value="marcos">Marcos</option>
+            <option value="liddy">Liddy</option>
+        </select>
+
+        <input type="number" id="filtro-price" placeholder="Precio máximo (€)" min="0" step="0.01">
+
+        <select id="filtro-limit">
+            <option value="4" selected>4 por página</option>
+            <option value="6">6 por página</option>
+            <option value="10">10 por página</option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+        <button type="button" id="btn-limpiar">Limpiar</button>
+    </form>
+
+    <div id="mensaje-estado"></div>
+    <section id="catalogo"></section>
+
+    <nav id="paginacion">
+        <button type="button" id="btn-anterior">Anterior</button>
+        <span id="info-pagina">Página 1 de 1</span>
+        <button type="button" id="btn-siguiente">Siguiente</button>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
