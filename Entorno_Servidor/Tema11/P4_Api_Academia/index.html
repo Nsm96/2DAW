@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Asignaturas</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <h1>Gestión de Asignaturas</h1>
+
+    <div id="mensaje-estado"></div>
+
+    <section class="panel">
+        <h2 id="titulo-formulario">Nueva asignatura</h2>
+        <form id="form-asignatura">
+            <input type="hidden" id="campo-id">
+            <input type="text" id="campo-nombre" placeholder="Nombre de la asignatura" required>
+            <input type="number" id="campo-creditos" placeholder="Créditos (1-60)" min="1" max="60" required>
+            <button type="submit" id="btn-guardar">Crear asignatura</button>
+            <button type="button" id="btn-cancelar" class="btn-secundario" hidden>Cancelar edición</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <form id="form-controles">
+            <label for="select-limit">Mostrar:</label>
+            <select id="select-limit">
+                <option value="4" selected>4 por página</option>
+                <option value="8">8 por página</option>
+                <option value="20">20 por página</option>
+            </select>
+        </form>
+    </section>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Asignatura</th>
+                <th>Créditos</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-asignaturas"></tbody>
+    </table>
+
+    <nav id="paginacion">
+        <button type="button" id="btn-anterior">Anterior</button>
+        <span id="info-pagina">Página 1 de 1</span>
+        <button type="button" id="btn-siguiente">Siguiente</button>
+    </nav>
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
